@@ -64,6 +64,106 @@ const RETURN_REMINDER_DAYS = 7;
 const SHEET_NAME = 'Master Leave Tracker';
 
 // ============================================================================
+// CUSTOM MENU FOR DEMOS
+// ============================================================================
+
+/**
+ * CUSTOM MENU - Created when spreadsheet opens
+ * --------------------------------------------
+ * Adds a "Leave Compliance" menu to the Google Sheet toolbar.
+ * Perfect for live demos - no need to open the script editor!
+ *
+ * MENU OPTIONS:
+ * - Run All Checks Now: Triggers all three jobs immediately
+ * - Test Slack Connection: Verifies webhook is working
+ */
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('🔔 Leave Compliance')
+    .addItem('▶️ Run All Checks Now', 'runAllChecks')
+    .addSeparator()
+    .addItem('🧪 Test Slack Connection', 'testSlackConnection')
+    .addToUi();
+}
+
+/**
+ * RUN ALL CHECKS - Demo Function
+ * ------------------------------
+ * Runs all three compliance checks immediately, regardless of date.
+ * Use this for live demos to show the system in action.
+ *
+ * WHAT IT DOES:
+ * 1. Scans for active employees needing payroll top-ups
+ * 2. Checks for "DO NOT PAY" red flags
+ * 3. Looks for employees returning soon
+ * 4. Sends all applicable alerts to Slack
+ */
+function runAllChecks() {
+  const ui = SpreadsheetApp.getUi();
+
+  try {
+    Logger.log('=== RUNNING ALL CHECKS (DEMO MODE) ===');
+
+    // Get sheet data once
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    if (!sheet) {
+      ui.alert('Error', `Sheet "${SHEET_NAME}" not found.`, ui.ButtonSet.OK);
+      return;
+    }
+
+    const dataRows = sheet.getDataRange().getValues().slice(1);
+    const activeEmployees = dataRows.filter(row => {
+      const status = row[COLUMNS.LEAVE_STATUS];
+      return status && status.toString().trim().toLowerCase() === 'active';
+    });
+
+    if (activeEmployees.length === 0) {
+      ui.alert('No Active Employees', 'No employees with "Active" leave status found.', ui.ButtonSet.OK);
+      return;
+    }
+
+    let alertsSent = 0;
+
+    // Job 1: Payroll reminder (always send in demo mode)
+    sendPayrollReminder(activeEmployees);
+    alertsSent++;
+
+    // Job 2: DO NOT PAY check
+    const doNotPayEmployees = activeEmployees.filter(row => {
+      const payStatus = row[COLUMNS.CURRENT_PAY_STATUS];
+      return payStatus && payStatus.toString().toUpperCase().includes('DO NOT PAY');
+    });
+    if (doNotPayEmployees.length > 0) {
+      sendDoNotPayAlert(doNotPayEmployees);
+      alertsSent++;
+    }
+
+    // Job 3: Return date check (show anyone returning in next 14 days for demo)
+    const today = new Date();
+    const returningEmployees = activeEmployees.filter(row => {
+      const returnDate = row[COLUMNS.EXPECTED_RETURN_DATE];
+      if (!returnDate) return false;
+      const returnDateObj = returnDate instanceof Date ? returnDate : new Date(returnDate);
+      const daysUntilReturn = Math.round((returnDateObj - today) / 86400000);
+      return daysUntilReturn > 0 && daysUntilReturn <= 14;
+    });
+    if (returningEmployees.length > 0) {
+      const targetDate = new Date(today);
+      targetDate.setDate(today.getDate() + 7);
+      sendReturnDateReminder(returningEmployees, targetDate);
+      alertsSent++;
+    }
+
+    Logger.log(`=== DEMO COMPLETE: ${alertsSent} alerts sent ===`);
+    ui.alert('✅ Checks Complete', `Sent ${alertsSent} alert(s) to Slack!\n\nCheck your Slack channel.`, ui.ButtonSet.OK);
+
+  } catch (error) {
+    Logger.log(`ERROR in runAllChecks: ${error.message}`);
+    ui.alert('Error', `Something went wrong: ${error.message}`, ui.ButtonSet.OK);
+  }
+}
+
+// ============================================================================
 // MAIN AUTOMATION FUNCTIONS
 // ============================================================================
 
