@@ -1,0 +1,28 @@
+# Google Apps Script
+.clasp.json
+.claspignore
+
+# Secrets and credentials
+config.json
+credentials.json
+.env
+.env.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+npm-debug.log*
+
+# Temporary files
+*.tmp
+temp/

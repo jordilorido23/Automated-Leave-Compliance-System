@@ -1,0 +1,8 @@
+Employee Name,Leave Status,Leave Start Date,Expected Return Date,Daily Top-Up Amount,Current Pay Status
+Sarah Johnson,Active,2025-06-15,2025-12-15,120,OK
+Marcus Chen,Active,2025-08-01,2026-02-01,95,DO NOT PAY - Limit Exceeded
+Emily Rodriguez,Pending,2025-12-20,2026-06-20,110,Not Started
+David Kim,Active,2025-07-10,2025-12-12,150,OK
+Jessica Lee,Completed,2024-11-01,2025-05-01,85,Completed
+Michael Brown,Active,2025-09-15,2026-03-15,,OK
+Amanda Garcia,Active,2025-10-01,2026-04-01,100,OK
